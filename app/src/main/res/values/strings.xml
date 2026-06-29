@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Faro</string>
+    <string name="app_description">Baliza mesh de emergencia</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Faro · Baliza de emergencia</string>
+    <string name="onboarding_alias">Tu nombre (20 caracteres máx.)</string>
+    <string name="onboarding_zone">Tu zona o barrio</string>
+    <string name="onboarding_benefit_1">Sin internet — funciona offline por BLE y WiFi-Direct</string>
+    <string name="onboarding_benefit_2">Privado — tu identidad es una clave Ed25519, sin cuenta</string>
+    <string name="onboarding_benefit_3">Mesh 5km — cada teléfono retransmite señales</string>
+    <string name="onboarding_start">Comenzar</string>
+
+    <!-- Home -->
+    <string name="beacon_label">Baliza activa</string>
+    <string name="peers_count">Teléfonos en enjambre</string>
+    <string name="reachable_count">Personas alcanzadas</string>
+    <string name="last_sync">Último puente a internet</string>
+    <string name="activity_timeline">Actividad reciente</string>
+
+    <!-- Search -->
+    <string name="search_hint">Buscar por nombre…</string>
+    <string name="search_empty">No se encontraron registros</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_safe">A salvo</string>
+    <string name="filter_injured">Heridos</string>
+    <string name="filter_trapped">Atrapados</string>
+    <string name="filter_search">Búsquedas</string>
+    <string name="copy_coords">Copiar zona</string>
+    <string name="send_reply">Enviar respuesta</string>
+
+    <!-- Report -->
+    <string name="report_status">¿Cuál es tu estado?</string>
+    <string name="status_safe">A SALVO</string>
+    <string name="status_injured">HERIDO</string>
+    <string name="status_trapped">ATRAPADO</string>
+    <string name="status_search">BUSCO A…</string>
+    <string name="name_field">Nombre</string>
+    <string name="zone_field">Zona</string>
+    <string name="note_field">Nota (opcional)</string>
+    <string name="emit_button">Emitir al enjambre</string>
+
+    <!-- SOS -->
+    <string name="sos_title">Baliza SOS activa</string>
+    <string name="battery_label">Batería</string>
+    <string name="sos_emit_interval">Emite cada 90 segundos</string>
+    <string name="sos_packet_size">Paquete: 200 bytes</string>
+    <string name="sos_signature">Firma: Ed25519</string>
+    <string name="sos_technical_info">Modo ahorro de batería</string>
+
+    <!-- Mesh -->
+    <string name="mesh_title">Red mesh</string>
+    <string name="mesh_nodes_active">Nodos activos</string>
+    <string name="mesh_estimated_radius">Radio estimado</string>
+    <string name="mesh_bridges_detected">Puentes detectados</string>
+
+    <!-- Refuge -->
+    <string name="refuge_title">Refugios y recursos</string>
+
+    <!-- Confirmation dialog -->
+    <string name="confirmation_title">¡Estado emitido!</string>
+    <string name="confirmation_message">Tu estado ha sido enviado al enjambre mesh y se propagará por la red.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_sos">SOS</string>
+    <string name="nav_report">Reportar</string>
+    <string name="nav_refuge">Refugios</string>
+</resources>

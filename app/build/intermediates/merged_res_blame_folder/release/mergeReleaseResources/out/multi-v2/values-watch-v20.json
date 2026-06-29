@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.faroapp-mergeReleaseResources-53:/values-watch-v20/values-watch-v20.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\joseg\\.gradle\\caches\\transforms-3\\5fe6dca5ca7f57ea14a830615d434af1\\transformed\\appcompat-1.6.1\\res\\values-watch-v20\\values-watch-v20.xml",
+                    "from": {
+                        "startLines": "2,5,8",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,214,385",
+                        "endLines": "4,7,10",
+                        "endColumns": "12,12,12",
+                        "endOffsets": "209,380,553"
+                    }
+                }
+            ]
+        }
+    ]
+}

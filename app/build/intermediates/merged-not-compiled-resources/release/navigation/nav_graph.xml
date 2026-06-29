@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_home">
+
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="com.faroapp.ui.HomeFragment"
+        android:label="@string/nav_home" />
+
+    <fragment
+        android:id="@+id/nav_search"
+        android:name="com.faroapp.ui.SearchFragment"
+        android:label="@string/nav_search" />
+
+    <fragment
+        android:id="@+id/nav_sos"
+        android:name="com.faroapp.ui.SosFragment"
+        android:label="@string/nav_sos" />
+
+    <fragment
+        android:id="@+id/nav_report"
+        android:name="com.faroapp.ui.ReportFragment"
+        android:label="@string/nav_report" />
+
+    <fragment
+        android:id="@+id/nav_refuge"
+        android:name="com.faroapp.ui.RefugeFragment"
+        android:label="@string/nav_refuge" />
+</navigation>

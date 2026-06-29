@@ -1,0 +1,46 @@
+[
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/fragment_sos.xml",
+        "source": "com.faroapp-main-57:/layout/fragment_sos.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/item_search_result.xml",
+        "source": "com.faroapp-main-57:/layout/item_search_result.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/item_refuge.xml",
+        "source": "com.faroapp-main-57:/layout/item_refuge.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/fragment_home.xml",
+        "source": "com.faroapp-main-57:/layout/fragment_home.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/fragment_search.xml",
+        "source": "com.faroapp-main-57:/layout/fragment_search.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/fragment_report.xml",
+        "source": "com.faroapp-main-57:/layout/fragment_report.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/activity_onboarding.xml",
+        "source": "com.faroapp-main-57:/layout/activity_onboarding.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/activity_main.xml",
+        "source": "com.faroapp-main-57:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/fragment_mesh.xml",
+        "source": "com.faroapp-main-57:/layout/fragment_mesh.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/fragment_refuge.xml",
+        "source": "com.faroapp-main-57:/layout/fragment_refuge.xml"
+    },
+    {
+        "merged": "com.faroapp-mergeReleaseResources-54:/layout/item_activity.xml",
+        "source": "com.faroapp-main-57:/layout/item_activity.xml"
+    }
+]
