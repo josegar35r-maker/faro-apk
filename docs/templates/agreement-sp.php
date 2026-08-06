@@ -160,8 +160,8 @@ function hsc(?string $v, string $d = '—'): string {
 <div class="section">
   <h2>1. Appointment of Broker</h2>
   <p>
-    The Buyer acknowledges and confirms the appointment of
-    <strong><?= $broker ?></strong> as Introducing Broker for the vessel sale and purchase transaction described herein.
+    The Parties acknowledge and confirm the appointment of
+    <strong><?= $broker ?></strong> as Introducing Broker for this vessel sale and purchase transaction.
     The Broker has introduced the parties to each other and has been instrumental in negotiating the terms of the Purchase Agreement.
   </p>
 </div>
@@ -204,12 +204,8 @@ function hsc(?string $v, string $d = '—'): string {
   <div class="highlight">Total Brokerage Commission: <?= $brk_amount ?></div>
   <?php endif; ?>
   <p>
-    Payable by the <strong><?= $payable_by ?></strong> to <strong><?= $broker ?></strong> upon Closing.
-  </p>
-  <p>
-    The brokerage commission is payable by the <strong><?= $payable_by ?></strong> to the Broker.
-    Payment shall be due <strong><?= $pay_trigger ?></strong>.
-    <?= $b['brokerage_payment_terms'] ? 'Payment terms: ' . htmlspecialchars(
+    The <strong><?= $payable_by ?></strong> shall pay the brokerage commission to <strong><?= $broker ?></strong>
+    upon successful Closing.<?= $b['brokerage_payment_terms'] ? ' ' . htmlspecialchars(
         str_ireplace(['Upon Fixture', 'upon fixture'], 'Upon Closing', $b['brokerage_payment_terms'])
     ) . ($b['brokerage_payment_custom'] ? ' — ' . htmlspecialchars($b['brokerage_payment_custom']) : '') . '.' : '' ?>
   </p>
@@ -273,6 +269,7 @@ function hsc(?string $v, string $d = '—'): string {
 
 <div class="doc-footer">
   <em>Confidential – For Transaction Purposes Only</em><br>
+  <em>This document does not constitute a Memorandum of Agreement (MOA).</em><br>
   Doc ID: <?= $doc_id ?> &nbsp;·&nbsp; Issued: <?= $issued_date ?><br>
   Maritime Nexus LLC – Connecting Oceans &amp; Creating Maritime Solutions<br>
   www.maritimenexus.com
