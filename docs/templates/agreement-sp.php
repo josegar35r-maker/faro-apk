@@ -150,7 +150,7 @@ function hsc(?string $v, string $d = '—'): string {
 
 <div class="recital">
   <strong>THIS SALE &amp; PURCHASE BROKERAGE AGREEMENT</strong> is made on <?= $fecha_hoy ?>, between:<br><br>
-  <strong>(1) <?= $broker ?></strong> ("the Broker"), a maritime brokerage company acting as Buyer's Broker in this vessel acquisition; and<br><br>
+  <strong>(1) <?= $broker ?></strong> ("the Broker"), a maritime brokerage company acting as Introducing Broker for the Buyer in this vessel acquisition; and<br><br>
   <strong>(2) <?= $sellers_broker ?></strong>, acting as Broker for the Sellers; and<br><br>
   <strong>(3) <?= $buyer ?></strong> ("the Buyer").<br><br>
   Together referred to as "the Parties" in connection with the following vessel sale and purchase transaction:
@@ -160,10 +160,9 @@ function hsc(?string $v, string $d = '—'): string {
 <div class="section">
   <h2>1. Appointment of Broker</h2>
   <p>
-    The Buyer hereby acknowledges and confirms the appointment of
-    <strong><?= $broker ?></strong> as <?= $b['relationship_type'] ? htmlspecialchars($b['relationship_type']) : 'exclusive' ?> maritime broker
-    for the vessel sale and purchase transaction described herein. The Broker has introduced the parties to each other
-    and has been instrumental in negotiating the terms of the Purchase Agreement.
+    The Buyer acknowledges and confirms the appointment of
+    <strong><?= $broker ?></strong> as Introducing Broker for the vessel sale and purchase transaction described herein.
+    The Broker has introduced the parties to each other and has been instrumental in negotiating the terms of the Purchase Agreement.
   </p>
 </div>
 
@@ -184,14 +183,11 @@ function hsc(?string $v, string $d = '—'): string {
     <?php if ($b['laycan']): ?><tr><td>Expected Delivery</td><td><?= hsc($b['laycan']) ?></td></tr><?php endif; ?>
     <?php if ($b['incoterm']): ?><tr><td>Terms</td><td><?= hsc($b['incoterm']) ?></td></tr><?php endif; ?>
     <?php if ($b['freight_basis']): ?><tr><td>Price Basis</td><td><?= hsc($b['freight_basis']) ?></td></tr><?php endif; ?>
-    <?php if ($b['freight_volume'] && $b['freight_amount']): ?>
-    <tr><td>Purchase Price</td><td><?= hsc($b['freight_currency'],'USD') ?> <?= number_format($b['freight_amount'],4) ?> / <?= hsc($b['freight_volume_unit'],'Units') ?> × <?= number_format($b['freight_volume'],0) ?> <?= hsc($b['freight_volume_unit'],'Units') ?></td></tr>
-    <?php elseif ($b['freight_amount']): ?>
-    <tr><td>Purchase Price</td><td><?= hsc($b['freight_currency'],'USD') ?> <?= number_format($b['freight_amount'],2) ?></td></tr>
-    <?php endif; ?>
-    <?php if ($b['freight_total_value']): ?>
-    <tr><td>Agreed Purchase Price</td><td><?= hsc($b['freight_currency'],'USD') ?> <?= number_format($b['freight_total_value'],2) ?></td></tr>
-    <?php endif; ?>
+    <?php
+    // Show a single Purchase Price: prefer freight_total_value, fall back to freight_amount
+    $purchase_price_val = $b['freight_total_value'] ?: $b['freight_amount'];
+    if ($purchase_price_val):
+    ?><tr><td>Purchase Price</td><td><?= hsc($b['freight_currency'],'USD') ?> <?= number_format($purchase_price_val,2) ?></td></tr><?php endif; ?>
   </table>
 </div>
 
@@ -207,6 +203,9 @@ function hsc(?string $v, string $d = '—'): string {
   <?php if ($brk_amount): ?>
   <div class="highlight">Total Brokerage Commission: <?= $brk_amount ?></div>
   <?php endif; ?>
+  <p>
+    Payable by the <strong><?= $payable_by ?></strong> to <strong><?= $broker ?></strong> upon Closing.
+  </p>
   <p>
     The brokerage commission is payable by the <strong><?= $payable_by ?></strong> to the Broker.
     Payment shall be due <strong><?= $pay_trigger ?></strong>.
@@ -241,7 +240,7 @@ function hsc(?string $v, string $d = '—'): string {
     <li><strong>Confidentiality.</strong> The terms and conditions of this Agreement are strictly private and confidential between the Parties and shall not be disclosed to any third party without prior written consent of the Broker.</li>
     <li><strong>Entire Agreement.</strong> This Agreement constitutes the entire agreement between the Parties with respect to the brokerage services described herein and supersedes all prior discussions, negotiations or representations.</li>
     <li><strong>Amendments.</strong> No amendment or modification of this Agreement shall be valid unless made in writing and signed by all Parties.</li>
-    <li><strong>Broker's Role.</strong> The Broker acts solely as an intermediary in facilitating this vessel sale and purchase transaction. The Broker is not a party to the Memorandum of Agreement or any contract of sale entered into between the Seller and Buyer.</li>
+    <li><strong>Broker's Role.</strong> The Broker acts solely as an intermediary in facilitating this vessel sale and purchase transaction. The Broker is not a party to the Memorandum of Agreement or any contract of sale entered into between the Seller and Buyer. The Broker shall have no liability for either Party's performance under the Sale and Purchase Agreement.</li>
     <li><strong>Governing Law &amp; Jurisdiction.</strong> This Agreement shall be governed by and construed in accordance with English Law. Any disputes shall be submitted to the exclusive jurisdiction of the English courts in London.</li>
   </ul>
 </div>
@@ -255,7 +254,7 @@ function hsc(?string $v, string $d = '—'): string {
     <td>
       <div class="sig-line"></div>
       <div class="sig-name">Maritime Nexus LLC</div>
-      <div class="sig-role">Buyer's Broker: <?= $broker ?><br>Name: <?= $firmante_nombre ?><br>Title: <?= $firmante_cargo ?><br>Date: <?= $firmante_fecha ?></div>
+      <div class="sig-role">Introducing Broker: <?= $broker ?><br>Name: <?= $firmante_nombre ?><br>Title: <?= $firmante_cargo ?><br>Date: <?= $firmante_fecha ?></div>
     </td>
     <td>
       <div class="sig-line"></div>
@@ -273,6 +272,7 @@ function hsc(?string $v, string $d = '—'): string {
 </table>
 
 <div class="doc-footer">
+  <em>Confidential – For Transaction Purposes Only</em><br>
   Doc ID: <?= $doc_id ?> &nbsp;·&nbsp; Issued: <?= $issued_date ?><br>
   Maritime Nexus LLC – Connecting Oceans &amp; Creating Maritime Solutions<br>
   www.maritimenexus.com
