@@ -1,132 +1,102 @@
-# FARO — APK Android · Especificación de construcción con agentes
+# CLAUDE.md
 
-## Misión
-Construir el APK de Faro: app de comunicación mesh offline para emergencias, diseñada
-para el contexto Venezuela (terremotos junio 2026). Sin internet, sin servidor,
-anti-censura. Android nativo Kotlin. Menos de 5 MB. Min SDK 24 (Android 7.0).
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Stack técnico (no negociable)
-- Lenguaje: Kotlin 1.9+
-- Build: Gradle KTS
-- Min SDK: 24 · Target SDK: 34
-- Mesh transport: BLE (BluetoothLeAdvertiser + Scanner) + WiFi-Direct (WifiP2pManager)
-- Criptografía: TweetNaCl-java 1.1.2 (Ed25519 — sin dependencias nativas)
-- DB local: Room 2.6 + SQLite
-- UI: Views + ViewBinding (sin Compose — compatibilidad máxima)
-- Tamaño APK objetivo: < 5 MB release (ProGuard + R8 habilitados)
-- Cero permisos de ubicación exacta (solo ubicación gruesa del usuario)
-- Cero dependencias de red (no Retrofit, no OkHttp en el APK principal)
+## What this is
 
-## Protocolo de paquete mesh (200 bytes, binario)
-```
-Offset  Bytes  Campo
-0       1      versión de protocolo (0x01)
-1       1      tipo: 0x01=A_SALVO 0x02=HERIDO 0x03=ATRAPADO 0x04=BUSQUEDA
-2       8      timestamp Unix (little-endian)
-3       2      TTL inicial (saltos máximos, default 15)
-12      20     nombre en UTF-8 truncado (null-padded)
-32      20     zona en UTF-8 truncado (null-padded)
-52      20     nota en UTF-8 truncado (null-padded)
-72      32     public key Ed25519 del emisor
-104     64     firma Ed25519 del payload [0..103]
-168     32     hash SHA-256 del paquete completo (para dedup)
-```
-Total: 200 bytes exactos. Los nodos retransmiten si el paquete es válido y TTL > 0 (TTL--).
+Faro is an offline emergency mesh communication app for Android (Venezuela earthquake context, June 2026). It broadcasts signed 200-byte status packets over BLE and WiFi-Direct with no internet required. Min SDK 24, target SDK 34, release APK must be < 5 MB.
 
-## Estructura de módulos (dueños por agente)
-```
-faro-apk/
-├── CLAUDE.md                          ← este archivo
-├── app/
-│   ├── src/main/
-│   │   ├── java/com/faroapp/
-│   │   │   ├── crypto/               ← AGENTE CRYPTO
-│   │   │   │   ├── FaroKeyStore.kt
-│   │   │   │   └── PacketSigner.kt
-│   │   │   ├── protocol/             ← AGENTE CRYPTO
-│   │   │   │   ├── FaroPacket.kt
-│   │   │   │   └── PacketSerializer.kt
-│   │   │   ├── mesh/                 ← AGENTE MESH
-│   │   │   │   ├── BleTransport.kt
-│   │   │   │   ├── WifiDirectTransport.kt
-│   │   │   │   ├── MeshManager.kt
-│   │   │   │   └── PacketRouter.kt
-│   │   │   ├── db/                   ← AGENTE DB/BRIDGE
-│   │   │   │   ├── FaroDatabase.kt
-│   │   │   │   ├── PersonRecord.kt
-│   │   │   │   └── PersonDao.kt
-│   │   │   ├── bridge/               ← AGENTE DB/BRIDGE
-│   │   │   │   ├── BridgeDetector.kt
-│   │   │   │   └── SyncUploader.kt
-│   │   │   └── ui/                   ← AGENTE UI
-│   │   │       ├── MainActivity.kt
-│   │   │       ├── HomeFragment.kt
-│   │   │       ├── SearchFragment.kt
-│   │   │       ├── ReportFragment.kt
-│   │   │       ├── SosFragment.kt
-│   │   │       ├── MeshFragment.kt
-│   │   │       └── RefugeFragment.kt
-│   │   └── res/                      ← AGENTE UI
-│   └── build.gradle.kts
-└── docs/
-    ├── SPEC.md
-    ├── PROTOCOL.md
-    └── AGENT_CONTRACTS.md
+## Build commands
+
+```bash
+# Debug build
+./gradlew assembleDebug
+
+# Release APK (signed with faro-release.jks, credentials in build.gradle.kts — dev keystore only)
+./gradlew assembleRelease
+
+# Unit tests (JVM, no device needed)
+./gradlew test
+
+# Run a single test class
+./gradlew test --tests "com.faroapp.crypto.PacketSignerTest"
+
+# Instrumented tests (requires connected device or emulator)
+./gradlew connectedAndroidTest
+
+# Check APK size after release build
+ls -lh app/build/outputs/apk/release/app-release.apk
 ```
 
-## Reglas de orquestación para sub-agentes
+## Architecture
 
-### Dispatch PARALELO (sin dependencias entre sí):
-- AGENTE CRYPTO — criptografía y protocolo de paquete
-- AGENTE MESH — transporte BLE + WiFi-Direct
-- AGENTE UI — pantallas y navegación (puede usar mocks de los módulos)
-- AGENTE DB/BRIDGE — base de datos + detector de puente a internet
+### Runtime entry points
 
-### Dispatch SECUENCIAL posterior:
-1. Esperar que CRYPTO, MESH, UI, DB/BRIDGE terminen sus módulos
-2. AGENTE INTEGRACIÓN — conecta los módulos, verifica interfaces
-3. AGENTE TEST — tests unitarios + integración
-4. AGENTE FAULT — inyección de fallos, adversarial, batería crítica
-5. Revisión final: build release APK y mide tamaño
+- **`FaroMeshService`** (`service/`) — `LifecycleService` that runs as a persistent foreground service. This is the central orchestrator: it instantiates `BleTransport`, `WifiDirectTransport`, `MeshManagerImpl`, `PacketRouter`, `BatteryManager`, `BridgeDetector`, and `SyncUploader`, wires them together, and processes the incoming packet flow. Start/stop via `MainActivity`.
+- **`BootReceiver`** — restarts `FaroMeshService` after device reboot.
+- **`FaroApp`** — `Application` subclass; holds the `FaroDatabase` singleton (Room).
 
-### Contrato de salida de cada agente
-Cada agente DEBE entregar:
-- Código compilable (gradle build sin errores)
-- Unit tests para su módulo (JUnit 4, ≥ 80% cobertura)
-- Sección en docs/AGENT_CONTRACTS.md con sus interfaces públicas
-- Reporte de tamaño de su contribución al APK
+### Packet lifecycle
 
-## Sub-Agent Routing Rules
+```
+User action (UI)
+  → PacketSigner.sign()          [crypto/]    Ed25519 sign, builds 200-byte frame
+  → MeshManagerImpl.emit()       [mesh/]      fans out to BleTransport + WifiDirectTransport
+  → (received on remote node)
+  → PacketRouter.route()         [mesh/]      validates signature, checks TTL & dedup hash, decrements TTL
+  → PersonDao.upsert()           [db/]        persists to Room
+  → UI observes via Flow
+```
 
-**Parallel dispatch** (todos los criterios cumplidos):
-- Módulos en directorios distintos (sin overlap de archivos)
-- No comparten estado en tiempo de compilación
-- Pueden usar interfaces stub mientras el otro módulo termina
+### Module map
 
-**Sequential dispatch** (cualquier criterio activa):
-- Agente necesita el output compilado de otro
-- Modifican el mismo archivo (AndroidManifest, build.gradle.kts)
-- INTEGRACIÓN siempre es secuencial después de los 4 módulos
+| Package | Responsibility |
+|---|---|
+| `crypto/` | `FaroKeyStore` — Ed25519 keypair generation/persistence via `EncryptedSharedPreferences`. `PacketSigner` — sign/verify. `PacketSerializer` — binary (de)serialization of the 200-byte packet. |
+| `protocol/` | `FaroPacket` — Kotlin data class mirroring the wire format. |
+| `mesh/` | `MeshManager` interface + `MeshManagerImpl`. `BleTransport` — BLE advertiser + scanner (GATT). `WifiDirectTransport` — WifiP2pManager peer discovery + socket transfer. `PacketRouter` — TTL decrement, SHA-256 dedup cache, signature verification gate. |
+| `db/` | Room database, `PersonRecord` entity, `PersonDao`. `RecordCleanupScheduler` (WorkManager) for periodic pruning. |
+| `bridge/` | `BridgeDetector` detects internet reachability; `SyncUploader` uploads records when a bridge is found. |
+| `battery/` | `BatteryManager` — reduces beacon interval to 90 s and simplifies UI at ≤ 5% battery. |
+| `ui/` | `MainActivity` + `BottomNavigationView` + Navigation Component. Fragments: Home, Search, Report, SOS, Mesh, Refuge. Custom views: `BeaconView`, `SosBeaconView`, `MeshCanvasView`, `OfflineMapView`. |
+| `service/` | `FaroMeshService`, `BootReceiver`. |
 
-## Criterios de aceptación global
-- [ ] `./gradlew assembleRelease` sin errores ni warnings críticos
-- [ ] APK release < 5 MB
-- [ ] La app arranca en Android 7.0 (emulador API 24)
-- [ ] BLE advertising emite sin crash en dispositivos sin BLE (graceful degradation)
-- [ ] WiFi-Direct peer discovery funciona entre 2 emuladores
-- [ ] Un paquete firmado con Ed25519 inválido es RECHAZADO por PacketRouter
-- [ ] Con batería simulada al 5%, la baliza SOS emite cada 90 seg y la UI se reduce
-- [ ] Sin permisos de internet: la app NO hace requests de red (verificado con network-security-config)
-- [ ] AGENTE FAULT no encuentra fallos críticos de seguridad
+### Key constraints (non-negotiable)
 
-## Instrucciones para comenzar
-Leer este CLAUDE.md. Luego leer docs/SPEC.md.
-Después lanzar los 4 agentes en paralelo:
-  .claude/agents/crypto-agent.md
-  .claude/agents/mesh-agent.md
-  .claude/agents/ui-agent.md
-  .claude/agents/db-bridge-agent.md
-Cuando los 4 reporten DONE, lanzar en secuencia:
-  .claude/agents/integration-agent.md
-  .claude/agents/test-agent.md
-  .claude/agents/fault-agent.md
+- **No network permissions** — no Retrofit, no OkHttp. `BridgeDetector` uses `ConnectivityManager` only.
+- **No exact location** — `ACCESS_COARSE_LOCATION` only (required for BLE scan on Android 6–11).
+- **Crypto library** — `net.i2p.crypto:eddsa:0.3.0` (pure Java Ed25519, no native code).
+- **UI toolkit** — Views + ViewBinding only. No Compose.
+- **KSP** — Room uses KSP, not KAPT. Do not add KAPT.
+
+## Mesh packet format (200 bytes, fixed)
+
+```
+Offset  Len  Field
+0       1    Protocol version (0x01)
+1       1    Type: 0x01=SAFE 0x02=INJURED 0x03=TRAPPED 0x04=SEARCH
+2       8    Unix timestamp, little-endian
+10      2    TTL (max hops, default 15) — router decrements and rejects at 0
+12      20   Name, UTF-8, null-padded
+32      20   Zone, UTF-8, null-padded
+52      20   Note, UTF-8, null-padded
+72      32   Sender Ed25519 public key
+104     64   Ed25519 signature of bytes [0..103]
+168     32   SHA-256 of full packet (dedup key)
+```
+
+## Known open faults (from fault injection phase)
+
+See `docs/FAULT_FINDINGS.md` and `FAULT_REPORT.txt` for full details.
+
+**Critical — must fix before production:**
+- **FAULT-C1** `PacketSerializer.kt:147` — `writeStringField()` lacks bounds check; can throw `ArrayIndexOutOfBoundsException` on oversized UTF-8 input.
+- **FAULT-C2** `PacketSerializer.kt:102-104` — `sliceArray()` on deserialization can throw `IndexOutOfBoundsException` on adversarial 200-byte packets.
+
+## Docs and templates
+
+- `docs/SPEC.md` — full feature specification
+- `docs/PROTOCOL.md` — wire protocol detail
+- `docs/AGENT_CONTRACTS.md` — public interfaces per module
+- `docs/FAULT_FINDINGS.md` — fault injection results (3 critical, 5 high, 6 medium)
+- `docs/templates/agreement-sp.php` — Maritime Nexus S&P Brokerage Agreement PHP template (unrelated to the Android app; lives here for version control)
